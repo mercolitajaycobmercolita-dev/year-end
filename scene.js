@@ -21,27 +21,6 @@
   }
   function layer() {const a=document.createElement('canvas');a.width=W*1.5;a.height=H*1.5;const c=a.getContext('2d');c.scale(1.5,1.5);return [a,c];}
   const [sky,sk] = layer(), [neighborhood,v] = layer();
-  // Illustrated sky accents stay visible while the launcher is idle.
-  function makeFireworkArt(colors,petals=false){
-    const a=document.createElement('canvas');a.width=450;a.height=390;
-    const c=a.getContext('2d');c.scale(1.5,1.5);
-    const x=150,y=112;
-    glow(c,x,y,105,colors[0]+'44');
-    for(let i=0;i<88;i++){
-      const angle=i*TAU/88, radius=(petals?68+22*Math.cos(angle*5):74+13*Math.sin(i*2.4));
-      const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
-      const col=colors[i%colors.length];
-      line(c,[[x+dx*.38,y+dy*.38],[x+dx*.72,y+dy*.72+2],[x+dx,y+dy+5]],col,1.35);
-      ellipse(c,x+dx,y+dy+5,1.8,1.8,col);
-      if(i%3===0)ellipse(c,x+dx*.9,y+dy*.9+10,1,1,'#ffe5aa');
-    }
-    ellipse(c,x,y,3,3,'#fff0b9');
-    return a;
-  }
-  const fireArt=[
-    makeFireworkArt(['#ffd281','#ffad78','#fff0ba']),
-    makeFireworkArt(['#f5a5c7','#9bbdff','#d9c1ff'],true)
-  ];
   const windows = [], bulbs = [];
   const skyGradient=sk.createLinearGradient(0,0,0,620);
   [[0,'#10172e'],[.34,'#233253'],[.65,'#49506e'],[.86,'#a46a72'],[1,'#d29277']].forEach(([p,c])=>skyGradient.addColorStop(p,c));
@@ -284,13 +263,6 @@
     }
     ctx.setTransform(dpr*view.sx,0,0,dpr*view.sy,dpr*view.ox,dpr*view.oy);
     ctx.drawImage(sky,0,0,W,H);
-    const accents=view.mobile?[[430,250],[1010,310]]:[[205,260],[1210,265]];
-    ctx.save();
-    accents.forEach(([x,y],i)=>{
-      ctx.globalAlpha=.72+.06*Math.sin(elapsed*1.4+i);
-      ctx.drawImage(fireArt[i],x-150,y-112,300,260);
-    });
-    ctx.restore();
     if(mode==='celebrate'){
       ctx.save();ctx.globalCompositeOperation='lighter';
       fireworks.forEach(f=>{f.age+=dt;drawFirework(f);});fireworks=fireworks.filter(f=>f.age<2.8);ctx.restore();
@@ -352,6 +324,7 @@
     try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){/* Fullscreen can be unavailable in embedded browsers. */}
   });
   document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';$('#fullscreen').setAttribute('aria-label',label);$('#fullscreen').title=label;});
+  let revealTimer=null;
   $('#fire').addEventListener('click',()=>{
     $('#fire-status').textContent='Pumuputok na!';
     if(mode!=='celebrate'){
@@ -360,6 +333,13 @@
     // Keep repeated clicks responsive without letting particles accumulate indefinitely.
     if(fireworks.length>15)fireworks.splice(0,3);
     launch(true);launch(true);launch(true);
+    if($('#headline').hidden){
+      clearTimeout(revealTimer);
+      revealTimer=setTimeout(()=>{
+        $('#headline').hidden=false;
+        revealTimer=null;
+      },700);
+    }
   });
   requestAnimationFrame(frame);
 })();

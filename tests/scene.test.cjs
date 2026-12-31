@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const elements = new Map(), documentEvents = {};
-let now = 0, nextFrame, draws = 0, lightPasses = 0;
+let now = 0, nextFrame, draws = 0, lightPasses = 0, revealCallback;
 const target = Date.parse('2026-12-31T23:59:59+08:00');
 let wallBase = target - 2500;
 class TestDate extends Date { static now() { return wallBase + now; } }
@@ -44,7 +44,8 @@ const document = {
   addEventListener: (name, callback) => { documentEvents[name] = callback; }, documentElement: {}
 };
 const sandbox = { window, document, Date: TestDate, performance: { now: () => now },
-  requestAnimationFrame: cb => { nextFrame = cb; }, Math };
+  requestAnimationFrame: cb => { nextFrame = cb; }, Math,
+  setTimeout: cb => { revealCallback = cb; return 1; }, clearTimeout() {} };
 for (const file of ['countdown.js', 'music.js', 'scene.js'])
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), sandbox);
 function advance(ms) {
@@ -55,10 +56,14 @@ advance(50);
 let before = lightPasses;
 advance(50);
 assert.equal(lightPasses - before, 1, 'No fireworks launch automatically');
+element('#headline').hidden = true;
 element('#fire').click();
 before = lightPasses;
 advance(50);
 assert.equal(lightPasses - before, 2, 'Click launches fireworks');
+assert.equal(element('#headline').hidden, true);
+revealCallback();
+assert.equal(element('#headline').hidden, false, 'Headline appears after launch');
 element('#fire').click();
 advance(3500);
 before = lightPasses;

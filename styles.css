@@ -46,3 +46,6 @@
 .fire-info span{font-size:11px;line-height:1.25;color:#c8c3bd}
 .fire-panel .fire-action{margin:0;padding:12px 17px;font-size:14px}
 @media(max-width:420px){.fire-panel{gap:8px;padding:8px;border-radius:16px}.fire-emblem{width:40px;height:40px}.fire-info strong{font-size:17px}.fire-info span{font-size:10px}.fire-panel .fire-action{padding:10px 12px;font-size:13px}}
+.reveal-title:not([hidden]){animation:reveal-title .65s ease-out both}
+@keyframes reveal-title{from{opacity:0;transform:translateY(8px);text-shadow:0 0 24px #ffc66a}to{opacity:1;transform:translateY(0);text-shadow:0 2px 18px #10132c}}
+@media(prefers-reduced-motion:reduce){.reveal-title:not([hidden]){animation:none}}
