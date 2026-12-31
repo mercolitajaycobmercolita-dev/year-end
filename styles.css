@@ -36,3 +36,6 @@
 @media(max-width:600px){.timer,.mode-picker{margin-top:10px}.mode-card{padding:9px 5px}.mode-card strong{font-size:9px}.mode-card span{font-size:10px}.digital-timer{grid-template-columns:repeat(4,minmax(43px,1fr))}.digital-timer>div{padding:6px}.digital-timer span{font-size:8px}.back-button{padding:8px;font-size:10px}.control-panel{gap:5px}.actions{gap:4px}.status{gap:5px}.status small{white-space:normal}}
 @media(max-height:500px){.timer,.mode-picker{margin-top:5px}.mode-card{padding:5px}.digital-timer>div{padding:4px}.hero h1{font-size:clamp(25px,4vw,48px)}}
 @media(prefers-reduced-motion:reduce){.mode-card{transition:none}}
+.fire-action{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:20px auto 0;padding:13px 25px;border:1px solid #ffe4aa;border-radius:999px;box-shadow:0 5px 24px #eab66a35;font-size:16px}
+.fire-action:active{transform:translateY(1px)}
+@media(max-width:600px){.fire-action{margin-top:14px;padding:12px 22px;font-size:15px}}

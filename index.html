@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a31">
-  <meta name="description" content="Count down to 2027 in Manila or experience the celebration in a ten-second demo.">
+  <meta name="description" content="Celebrate Year End with fireworks at the press of a button.">
   <title>Farewell, 2026 · Year End</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -22,33 +22,11 @@
     <section class="hero" aria-label="New Year celebration">
       <p class="eyebrow"><span></span> ONE LAST CELEBRATION BEFORE 2027 <span></span></p>
       <h1 id="headline">FAREWELL, 2026</h1>
-      <div id="timer" class="timer" hidden>
-        <div id="real-timer" class="digital-timer" hidden aria-label="Time remaining">
-          <div><strong id="days">00</strong><span>DAYS</span></div>
-          <div><strong id="hours">00</strong><span>HOURS</span></div>
-          <div><strong id="minutes">00</strong><span>MINUTES</span></div>
-          <div><strong id="seconds">00</strong><span>SECONDS</span></div>
-        </div>
-        <div id="demo-timer" class="countdown" hidden><span class="count-label">COUNTDOWN</span><strong id="count">10</strong></div>
-      </div>
-      <section id="mode-picker" class="mode-picker" aria-label="Choose countdown mode">
-        <button class="mode-card" type="button" data-mode="real" aria-pressed="false">
-          <strong>REAL-TIME COUNTDOWN</strong><span>Until the end of 2026 · Manila</span>
-        </button>
-        <button class="mode-card" type="button" data-mode="demo" aria-pressed="false">
-          <strong>QUICK DEMO</strong><span>Celebrate in 10 seconds</span>
-        </button>
-      </section>
+      <button id="fire" class="start-button fire-action" type="button">
+        <span aria-hidden="true">✦</span> Magpaputok
+      </button>
     </section>
-    <footer class="control-panel">
-      <div class="status"><span class="status-dot"></span><div><strong id="status-title">Choose a mode</strong><small id="status-detail">New Year’s Eve · 2026 → 2027</small></div></div>
-      <div class="actions">
-        <button id="back" class="back-button" type="button" hidden>Change mode</button>
-        <button id="start" class="start-button" type="button" disabled><span class="play-icon" aria-hidden="true">▶</span><span id="start-label">Start countdown</span></button>
-      </div>
-    </footer>
   </main>
-  <script src="countdown.js"></script>
   <script src="music.js"></script>
   <script src="scene.js"></script>
 </body>

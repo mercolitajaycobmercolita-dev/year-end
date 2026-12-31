@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const elements = new Map(), documentEvents = {};
-let now = 0, nextFrame, draws = 0;
+let now = 0, nextFrame, draws = 0, lightPasses = 0;
 const target = Date.parse('2026-12-31T23:59:59+08:00');
 let wallBase = target - 2500;
 class TestDate extends Date { static now() { return wallBase + now; } }
@@ -15,7 +15,10 @@ const context = new Proxy({}, {
     if (key === 'drawImage') return () => { draws++; };
     return () => {};
   },
-  set(target, key, value) { target[key] = value; return true; }
+  set(target, key, value) {
+    if (key === 'globalCompositeOperation' && value === 'lighter') lightPasses++;
+    target[key] = value; return true;
+  }
 });
 function element(selector) {
   if (!elements.has(selector)) {
@@ -48,30 +51,22 @@ function advance(ms) {
   const end = now + ms;
   while (now < end) { now = Math.min(end, now + 50); const callback = nextFrame; callback(now); }
 }
-assert.equal(element('#start').disabled, true, 'No mode starts on load');
-real.click();
-assert.equal(element('#seconds').textContent, '03');
-assert.equal(element('#start').disabled, false);
-element('#start').click();
-assert.equal(element('.experience').classList.contains('celebrating'), false);
-// Simulate an inactive tab returning after the target.
-now += 5000; documentEvents.visibilitychange();
-assert.equal(element('#seconds').textContent, '00');
-assert.equal(element('#headline').textContent, 'HAPPY NEW YEAR 2027!');
-element('#start').click();
-assert.equal(element('#start-label').textContent, 'View celebration');
-assert.equal(element('.experience').classList.contains('celebrating'), false);
-demo.click(); element('#start').click();
-assert.equal(element('#count').textContent, '10');
-for (let remaining = 9; remaining >= 0; remaining--) {
-  advance(1000);
-  assert.equal(Number(element('#count').textContent), remaining);
-}
-assert.equal(element('#headline').textContent, 'HAPPY NEW YEAR 2027!');
-const previousDraws = draws;
-advance(5000);
-assert.ok(draws > previousDraws, 'Celebration keeps rendering');
-element('#start').click();
-assert.equal(element('#count').textContent, '10', 'Demo replays independently');
-assert.equal(window.YearEndTime.real(target + 100000), 0, 'Real countdown never goes negative');
-console.log('Real time, inactive tab, demo, celebration and replay passed.');
+advance(50);
+let before = lightPasses;
+advance(50);
+assert.equal(lightPasses - before, 1, 'No fireworks launch automatically');
+element('#fire').click();
+before = lightPasses;
+advance(50);
+assert.equal(lightPasses - before, 2, 'Click launches fireworks');
+element('#fire').click();
+advance(3500);
+before = lightPasses;
+advance(50);
+assert.equal(lightPasses - before, 1, 'Fireworks stop after the burst');
+element('#fire').click();
+before = lightPasses;
+advance(50);
+assert.equal(lightPasses - before, 2, 'The button can launch again');
+assert.ok(draws > 0);
+console.log('Manual fireworks, repeat clicks and automatic cleanup passed.');

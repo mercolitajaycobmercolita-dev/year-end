@@ -212,62 +212,7 @@
   }
   window.addEventListener('resize',resize);resize();
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clock=window.YearEndTime;
-  let selection=null,mode='ready',deadline=0,celebrationAt=0,progress=0,fireworks=[],nextBurst=0,last=0,elapsed=0;
-  let shownSecond=null;
-  const cards=[...document.querySelectorAll('[data-mode]')];
-  function showNumber(id,value){
-    const node=$('#'+id), text=id==='count'?String(value):String(value).padStart(2,'0');
-    if(node.textContent===text)return;
-    node.textContent=text;
-    if(!reduced.matches&&node.animate)
-      node.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
-  }
-  function renderTime(seconds){
-    if(shownSecond===seconds)return;
-    shownSecond=seconds;
-    if(selection==='real'){
-      const parts=clock.units(seconds);
-      for(const key of ['days','hours','minutes','seconds'])showNumber(key,parts[key]);
-    }else if(selection==='demo')showNumber('count',seconds);
-  }
-  function updateClock(){
-    if(!selection)return;
-    if(mode==='ready'){
-      const remaining=selection==='real'?clock.real(Date.now()):10;
-      renderTime(remaining);
-      if(selection==='real'&&remaining===0){
-        $('#start-label').textContent='View celebration';
-        $('#status-title').textContent='Countdown complete';
-      }
-      return;
-    }
-    if(mode!=='counting')return;
-    const remaining=selection==='real'?clock.real(Date.now()):clock.demo(deadline,performance.now());
-    renderTime(remaining);
-    if(selection==='demo')progress=1-remaining/10;
-    else progress=remaining>10?.15+.55/(1+remaining/3600):.7+.3*(1-remaining/10);
-    if(soundOn&&selection==='real'&&remaining<=10&&remaining>0&&musicPhase==='real')syncMusic();
-    if(remaining===0)beginCelebration();
-  }
-  function beginCelebration(){
-    if(mode==='celebrate')return;
-    const late=selection==='real'?Math.max(0,(Date.now()-clock.TARGET)/1000):Math.max(0,(performance.now()-deadline)/1000);
-    mode='celebrate';celebrationAt=performance.now();progress=1;
-    $('.experience').classList.add('celebrating');
-    $('#headline').textContent='HAPPY NEW YEAR 2027!';
-    $('#mode-picker').hidden=true;
-    $('#status-title').textContent='Celebration is live';
-    $('#status-detail').textContent='Fireworks over the neighborhood';
-    $('#back').hidden=selection==='real';
-    $('#start').disabled=false;
-    $('#start-label').textContent=selection==='demo'?'Replay':'Back to countdown';
-    if(soundOn){
-      if(musicPhase!=='countdown'||late>1)music.setScene('celebrate');
-      musicPhase='celebrate';music.cheer();
-    }
-    launch(true);launch(true);launch(true);nextBurst=elapsed+.35;
-  }
+  let mode='ready',progress=0,fireworks=[],last=0,elapsed=0,celebrationAt=0;
   function launch(immediate=false){
     const sites=view.mobile?[[425,250],[1000,260],[560,320],[870,325],[720,355]]:[[205,265],[1200,275],[390,326],[1030,334],[720,358]];
     const site=immediate?sites[fireworks.length%sites.length]:pick(sites);
@@ -307,8 +252,6 @@
   }
   function frame(stamp){
     const dt=last?Math.min((stamp-last)/1000,.06):0;last=stamp;elapsed+=dt;
-    updateClock();
-    if(mode==='celebrate'&&elapsed>=nextBurst){launch();nextBurst=elapsed+(reduced.matches?1.5:range(.55,.9));}
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     if(view.mobile){
       ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -323,6 +266,7 @@
     if(mode==='celebrate'){
       ctx.save();ctx.globalCompositeOperation='lighter';
       fireworks.forEach(f=>{f.age+=dt;drawFirework(f);});fireworks=fireworks.filter(f=>f.age<2.8);ctx.restore();
+      if(!fireworks.length){mode='ready';progress=0;syncMusic();}
     }
     ctx.drawImage(neighborhood,0,0,W,H);
     const brightness=.12+progress*.65;
@@ -347,7 +291,7 @@
     ctx.globalAlpha=alpha;ctx.drawImage(glowSprites.get(color),x-r,y-r,r*2,r*2);ctx.globalAlpha=1;
   }
 
-  // The sound button and the first Start gesture can unlock the original score.
+  // Audio starts only when the sound control is enabled.
   const music=new window.CelebrationMusic();
   let soundOn=false,soundPreference=null,audioRequest=0,musicPhase=null;
   function updateSoundButton(){
@@ -358,11 +302,7 @@
   function syncMusic(){
     if(!soundOn)return;
     let phase='intro',offset=0;
-    if(mode==='counting'){
-      const remaining=selection==='real'?(clock.TARGET-Date.now())/1000:(deadline-performance.now())/1000;
-      phase=remaining>10?'real':'countdown';
-      offset=phase==='real'?(Date.now()%1000)/1000:Math.max(0,10-remaining);
-    }else if(mode==='celebrate'){
+    if(mode==='celebrate'){
       phase='celebrate';offset=Math.max(0,(performance.now()-celebrationAt)/1000);
     }
     if(phase!==musicPhase){music.setScene(phase,offset);musicPhase=phase;}
@@ -384,46 +324,13 @@
     try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){/* Fullscreen can be unavailable in embedded browsers. */}
   });
   document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';$('#fullscreen').setAttribute('aria-label',label);$('#fullscreen').title=label;});
-  function refreshReady(){
-    mode='ready';progress=0;fireworks=[];shownSecond=null;
-    $('.experience').classList.remove('celebrating');
-    $('#headline').textContent='FAREWELL, 2026';
-    $('#mode-picker').hidden=false;$('#back').hidden=true;
-    $('#timer').hidden=!selection;
-    $('#real-timer').hidden=selection!=='real';$('#demo-timer').hidden=selection!=='demo';
-    $('#start').disabled=!selection;
-    const complete=selection==='real'&&clock.real(Date.now())===0;
-    $('#start-label').textContent=complete?'View celebration':'Start countdown';
-    $('#status-title').textContent=complete?'Countdown complete':selection?'Ready to start':'Choose a mode';
-    $('#status-detail').textContent=selection==='real'?'December 31 · 11:59:59 PM Manila':selection==='demo'?'10-second celebration':'New Year’s Eve · 2026 → 2027';
-    for(const card of cards)card.setAttribute('aria-pressed',String(card.dataset.mode===selection));
-    updateClock();
-    if(soundOn)syncMusic();
-  }
-  for(const card of cards)card.addEventListener('click',()=>{
-    if(mode!=='ready')return;
-    selection=card.dataset.mode;refreshReady();
+  $('#fire').addEventListener('click',()=>{
+    if(mode!=='celebrate'){
+      mode='celebrate';progress=1;celebrationAt=performance.now();syncMusic();
+    }
+    // Keep repeated clicks responsive without letting particles accumulate indefinitely.
+    if(fireworks.length>15)fireworks.splice(0,3);
+    launch(true);launch(true);launch(true);
   });
-  function startCountdown(){
-    if(!selection)return;
-    mode='counting';deadline=performance.now()+clock.DEMO_MS;
-    progress=0;fireworks=[];shownSecond=null;
-    $('.experience').classList.remove('celebrating');
-    $('#headline').textContent='FAREWELL, 2026';
-    $('#mode-picker').hidden=true;$('#back').hidden=false;
-    $('#status-title').textContent='Countdown in progress';
-    $('#status-detail').textContent=selection==='real'?'Manila time · 2026 → 2027':'The lights are building';
-    $('#start').disabled=true;$('#start-label').textContent='Counting down';
-    updateClock();
-    if(soundOn)syncMusic();
-    else if(soundPreference===null){soundPreference=true;enableSound();}
-  }
-  $('#back').addEventListener('click',refreshReady);
-  $('#start').addEventListener('click',()=>{
-    if(mode==='celebrate'&&selection==='real'){refreshReady();return;}
-    if(mode==='ready'||(mode==='celebrate'&&selection==='demo'))startCountdown();
-  });
-  document.addEventListener('visibilitychange',updateClock);
-  refreshReady();
   requestAnimationFrame(frame);
 })();
