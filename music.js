@@ -1,4 +1,4 @@
-/* Original, synthesized score for Midnight Village. No external recordings. */
+/* Original, synthesized score for Year End. No external recordings. */
 (() => {
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   const chords = [

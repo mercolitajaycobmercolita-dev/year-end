@@ -1,4 +1,4 @@
-# Midnight Village
+# Year End
 
 A self-contained New Year 2027 village celebration. Open `index.html` in a modern browser and select **Start countdown**. Select the speaker button before starting to hear the piano introduction. The first Start click also enables sound unless you have explicitly muted it. The speaker controls both music and effects. Fullscreen is available where supported.
 
