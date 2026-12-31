@@ -22,9 +22,17 @@
     <section class="hero" aria-label="New Year celebration">
       <p class="eyebrow"><span></span> ONE LAST CELEBRATION BEFORE 2027 <span></span></p>
       <h1 id="headline">FAREWELL, 2026</h1>
-      <button id="fire" class="start-button fire-action" type="button">
-        <span aria-hidden="true">✦</span> Magpaputok
-      </button>
+      <div class="fire-panel">
+        <svg class="fire-emblem" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke-linecap="round" stroke-width="2">
+            <path stroke="#ffd68d" d="M32 29V7m0 30v16M25 27 12 14m27 13 13-13M23 33 6 32m35 1 17-1M26 39 14 51m24-12 12 12"/>
+            <path stroke="#f5a5b5" d="m28 24-5-11m13 11 5-11M20 29l-9-5m33 5 9-5M20 39l-8 5m32-5 8 5"/>
+          </g>
+          <g fill="#ffe5aa"><circle cx="32" cy="32" r="3"/><circle cx="32" cy="4" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="57" cy="12" r="2"/></g>
+        </svg>
+        <div class="fire-info"><strong>Fireworks</strong><span id="fire-status" aria-live="polite">Handang magpaputok</span></div>
+        <button id="fire" class="start-button fire-action" type="button">Magpaputok</button>
+      </div>
     </section>
   </main>
   <script src="music.js"></script>

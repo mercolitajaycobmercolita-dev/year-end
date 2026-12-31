@@ -39,3 +39,10 @@
 .fire-action{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:20px auto 0;padding:13px 25px;border:1px solid #ffe4aa;border-radius:999px;box-shadow:0 5px 24px #eab66a35;font-size:16px}
 .fire-action:active{transform:translateY(1px)}
 @media(max-width:600px){.fire-action{margin-top:14px;padding:12px 22px;font-size:15px}}
+.fire-panel{pointer-events:auto;display:flex;align-items:center;gap:12px;width:min(390px,100%);margin:20px auto 0;padding:10px 12px;border:1px solid #dfbd805c;border-radius:20px;background:#14213be8;box-shadow:0 12px 35px #080e2255;backdrop-filter:blur(12px);text-align:left;text-shadow:none}
+.fire-emblem{width:52px;height:52px;flex:none;border-radius:14px;background:radial-gradient(circle,#a76e434d,#27334c)}
+.fire-info{display:grid;gap:4px;flex:1;min-width:0}
+.fire-info strong{font-family:Georgia,serif;font-size:20px;font-weight:400;color:#ffe5b4}
+.fire-info span{font-size:11px;line-height:1.25;color:#c8c3bd}
+.fire-panel .fire-action{margin:0;padding:12px 17px;font-size:14px}
+@media(max-width:420px){.fire-panel{gap:8px;padding:8px;border-radius:16px}.fire-emblem{width:40px;height:40px}.fire-info strong{font-size:17px}.fire-info span{font-size:10px}.fire-panel .fire-action{padding:10px 12px;font-size:13px}}
