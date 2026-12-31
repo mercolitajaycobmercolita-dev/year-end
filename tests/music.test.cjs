@@ -36,7 +36,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'music.js'), 'utf8
   window, Math, setInterval: () => 1, clearInterval() {}, setTimeout() {}
 });
 (async () => {
-  const music = new window.VillageMusic();
+  const music = new window.CelebrationMusic();
   await music.enable();
   const events = [];
   const play = music.play.bind(music);

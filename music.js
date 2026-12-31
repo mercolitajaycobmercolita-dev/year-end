@@ -16,8 +16,8 @@
     const events = [];
     const add = (t, type, notes, duration, volume) =>
       events.push({ t, type, notes: Array.isArray(notes) ? notes : [notes], duration, volume });
-    if (section === 'intro') {
-      const beat = 60 / 72, length = 4 * 4 * beat;
+    if (section === 'intro' || section === 'real') {
+      const beat = section === 'real' ? 1 : 60 / 72, length = 4 * 4 * beat;
       for (let bar = 0; bar < 4; bar++) {
         const chord = chords[bar], base = bar * 4 * beat;
         add(base, 'strings', chord.slice(1), 3.9 * beat, .035);
@@ -25,6 +25,8 @@
           add(base + i * .5 * beat, 'piano', chord[n] + (i > 3 ? 12 : 0), 1.5, .08));
         add(base + 2 * beat, 'piano', melody[bar][0], 2, .075);
       }
+      if (section === 'real')
+        for (let second = 0; second < 16; second++) add(second, 'tick', 0, .06, .022);
       return { events: events.sort((a,b) => a.t-b.t), length };
     }
     if (section === 'countdown') {
@@ -62,9 +64,9 @@
     }
     return { events: events.sort((a,b) => a.t-b.t), length };
   }
-  const scores = { intro: score('intro'), countdown: score('countdown'), celebrate: score('celebrate') };
+  const scores = { intro: score('intro'), real: score('real'), countdown: score('countdown'), celebrate: score('celebrate') };
 
-  class VillageMusic {
+  class CelebrationMusic {
     constructor() {
       this.ctx = null;
       this.timer = null;
@@ -251,5 +253,5 @@
       }
     }
   }
-  window.VillageMusic = VillageMusic;
+  window.CelebrationMusic = CelebrationMusic;
 })();

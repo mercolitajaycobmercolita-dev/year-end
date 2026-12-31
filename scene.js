@@ -20,7 +20,7 @@
     c.save();c.globalAlpha=alpha;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
   }
   function layer() {const a=document.createElement('canvas');a.width=W*1.5;a.height=H*1.5;const c=a.getContext('2d');c.scale(1.5,1.5);return [a,c];}
-  const [sky,sk] = layer(), [village,v] = layer();
+  const [sky,sk] = layer(), [neighborhood,v] = layer();
   const windows = [], bulbs = [];
   const skyGradient=sk.createLinearGradient(0,0,0,620);
   [[0,'#10172e'],[.34,'#233253'],[.65,'#49506e'],[.86,'#a46a72'],[1,'#d29277']].forEach(([p,c])=>skyGradient.addColorStop(p,c));
@@ -44,7 +44,7 @@
   poly(v,[[0,610],[1440,607],[1440,697],[0,708]],'#68616a');
   poly(v,[[0,675],[1440,664],[1440,681],[0,694]],'#998078');
   line(v,[[0,693],[1440,680]],'#c49a7e',2);
-  // Paving seams recede toward the village.
+  // Paving seams recede toward the neighborhood.
   for(let x=-700;x<2200;x+=62)line(v,[[720+(x-720)*.40,690],[x,900]],'#89808a30',1);
   for(const y of [705,723,747,779,821,875])line(v,[[0,y],[W,y-9]],'#a3959630',1);
   for(let i=0;i<340;i++){const x=range(0,W),y=range(700,900);ellipse(v,x,y,range(.5,2.5),.55,pick(['#d4b29432','#191f3435','#d2b08b28']));}
@@ -206,13 +206,68 @@
   function resize(){
     width=canvas.clientWidth;height=canvas.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    // Preserve the proportions of the village and people on narrow screens.
+    // Preserve the proportions of the neighborhood and people on narrow screens.
     const mobile=width<700,sx=mobile?width/840:width/W,sy=mobile?sx:height/H;
     view={sx,sy,ox:(width-W*sx)/2,oy:mobile?height*.88-H*sy:0,mobile};
   }
   window.addEventListener('resize',resize);resize();
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let mode='ready',deadline=0,celebrationAt=0,progress=0,previousCount=10,fireworks=[],nextBurst=0,last=0,elapsed=0;
+  const clock=window.YearEndTime;
+  let selection=null,mode='ready',deadline=0,celebrationAt=0,progress=0,fireworks=[],nextBurst=0,last=0,elapsed=0;
+  let shownSecond=null;
+  const cards=[...document.querySelectorAll('[data-mode]')];
+  function showNumber(id,value){
+    const node=$('#'+id), text=id==='count'?String(value):String(value).padStart(2,'0');
+    if(node.textContent===text)return;
+    node.textContent=text;
+    if(!reduced.matches&&node.animate)
+      node.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
+  }
+  function renderTime(seconds){
+    if(shownSecond===seconds)return;
+    shownSecond=seconds;
+    if(selection==='real'){
+      const parts=clock.units(seconds);
+      for(const key of ['days','hours','minutes','seconds'])showNumber(key,parts[key]);
+    }else if(selection==='demo')showNumber('count',seconds);
+  }
+  function updateClock(){
+    if(!selection)return;
+    if(mode==='ready'){
+      const remaining=selection==='real'?clock.real(Date.now()):10;
+      renderTime(remaining);
+      if(selection==='real'&&remaining===0){
+        $('#start-label').textContent='View celebration';
+        $('#status-title').textContent='Countdown complete';
+      }
+      return;
+    }
+    if(mode!=='counting')return;
+    const remaining=selection==='real'?clock.real(Date.now()):clock.demo(deadline,performance.now());
+    renderTime(remaining);
+    if(selection==='demo')progress=1-remaining/10;
+    else progress=remaining>10?.15+.55/(1+remaining/3600):.7+.3*(1-remaining/10);
+    if(soundOn&&selection==='real'&&remaining<=10&&remaining>0&&musicPhase==='real')syncMusic();
+    if(remaining===0)beginCelebration();
+  }
+  function beginCelebration(){
+    if(mode==='celebrate')return;
+    const late=selection==='real'?Math.max(0,(Date.now()-clock.TARGET)/1000):Math.max(0,(performance.now()-deadline)/1000);
+    mode='celebrate';celebrationAt=performance.now();progress=1;
+    $('.experience').classList.add('celebrating');
+    $('#headline').textContent='HAPPY NEW YEAR 2027!';
+    $('#mode-picker').hidden=true;
+    $('#status-title').textContent='Celebration is live';
+    $('#status-detail').textContent='Fireworks over the neighborhood';
+    $('#back').hidden=selection==='real';
+    $('#start').disabled=false;
+    $('#start-label').textContent=selection==='demo'?'Replay':'Back to countdown';
+    if(soundOn){
+      if(musicPhase!=='countdown'||late>1)music.setScene('celebrate');
+      musicPhase='celebrate';music.cheer();
+    }
+    launch(true);launch(true);launch(true);nextBurst=elapsed+.35;
+  }
   function launch(immediate=false){
     const sites=view.mobile?[[425,250],[1000,260],[560,320],[870,325],[720,355]]:[[205,265],[1200,275],[390,326],[1030,334],[720,358]];
     const site=immediate?sites[fireworks.length%sites.length]:pick(sites);
@@ -252,12 +307,7 @@
   }
   function frame(stamp){
     const dt=last?Math.min((stamp-last)/1000,.06):0;last=stamp;elapsed+=dt;
-    if(mode==='counting'){
-      const remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));
-      progress=1-remaining/10;
-      if(remaining!==previousCount){previousCount=remaining;$('#count').textContent=remaining;}
-      if(remaining===0){mode='celebrate';celebrationAt=deadline;progress=1;document.querySelector('.experience').classList.add('celebrating');$('#count-label').textContent='MIDNIGHT';$('#headline').textContent='HAPPY NEW YEAR 2027!';$('#status-title').textContent='Celebration is live';$('#status-detail').textContent='Fireworks over the village';$('#start-label').textContent='Replay countdown';$('#start').disabled=false;if(soundOn)music.cheer();launch(true);launch(true);launch(true);nextBurst=elapsed+.35;}
-    }
+    updateClock();
     if(mode==='celebrate'&&elapsed>=nextBurst){launch();nextBurst=elapsed+(reduced.matches?1.5:range(.55,.9));}
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     if(view.mobile){
@@ -274,7 +324,7 @@
       ctx.save();ctx.globalCompositeOperation='lighter';
       fireworks.forEach(f=>{f.age+=dt;drawFirework(f);});fireworks=fireworks.filter(f=>f.age<2.8);ctx.restore();
     }
-    ctx.drawImage(village,0,0,W,H);
+    ctx.drawImage(neighborhood,0,0,W,H);
     const brightness=.12+progress*.65;
     ctx.save();ctx.globalCompositeOperation='lighter';
     windows.forEach(w=>spriteGlow(w.x,w.y,w.r,'#f5a64d',brightness*.25));
@@ -298,8 +348,8 @@
   }
 
   // The sound button and the first Start gesture can unlock the original score.
-  const music=new window.VillageMusic();
-  let soundOn=false,soundPreference=null,audioRequest=0;
+  const music=new window.CelebrationMusic();
+  let soundOn=false,soundPreference=null,audioRequest=0,musicPhase=null;
   function updateSoundButton(){
     $('#sound').setAttribute('aria-pressed',String(soundOn));
     $('#sound').setAttribute('aria-label',soundOn?'Mute music and effects':'Enable music and effects');
@@ -307,33 +357,73 @@
   }
   function syncMusic(){
     if(!soundOn)return;
-    if(mode==='counting')music.setScene('countdown',Math.max(0,10-(deadline-performance.now())/1000));
-    else if(mode==='celebrate')music.setScene('celebrate',Math.max(0,(performance.now()-celebrationAt)/1000));
-    else music.setScene('intro');
+    let phase='intro',offset=0;
+    if(mode==='counting'){
+      const remaining=selection==='real'?(clock.TARGET-Date.now())/1000:(deadline-performance.now())/1000;
+      phase=remaining>10?'real':'countdown';
+      offset=phase==='real'?(Date.now()%1000)/1000:Math.max(0,10-remaining);
+    }else if(mode==='celebrate'){
+      phase='celebrate';offset=Math.max(0,(performance.now()-celebrationAt)/1000);
+    }
+    if(phase!==musicPhase){music.setScene(phase,offset);musicPhase=phase;}
   }
   async function enableSound(){
     const request=++audioRequest;
     try{
       await music.enable();
       if(request!==audioRequest){music.mute();return;}
-      soundOn=true;updateSoundButton();syncMusic();
+      soundOn=true;musicPhase=null;updateSoundButton();syncMusic();
     }catch(e){soundOn=false;updateSoundButton();$('#sound').title='Audio unavailable in this browser';}
   }
   $('#sound').addEventListener('click',()=>{
     if(soundOn||soundPreference===true){
-      soundPreference=false;audioRequest++;soundOn=false;music.mute();updateSoundButton();
+      soundPreference=false;audioRequest++;soundOn=false;musicPhase=null;music.mute();updateSoundButton();
     }else{soundPreference=true;enableSound();}
   });
   $('#fullscreen').addEventListener('click',async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){/* Fullscreen can be unavailable in embedded browsers. */}
   });
   document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';$('#fullscreen').setAttribute('aria-label',label);$('#fullscreen').title=label;});
-  $('#start').addEventListener('click',()=>{
-    mode='counting';deadline=performance.now()+10000;progress=0;previousCount=10;fireworks=[];
-    document.querySelector('.experience').classList.remove('celebrating');$('#headline').textContent='FAREWELL, 2026';$('#count-label').textContent='COUNTDOWN';$('#count').textContent='10';
-    $('#status-title').textContent='Countdown in progress';$('#status-detail').textContent='The village is lighting up';$('#start').disabled=true;$('#start-label').textContent='Counting down';
+  function refreshReady(){
+    mode='ready';progress=0;fireworks=[];shownSecond=null;
+    $('.experience').classList.remove('celebrating');
+    $('#headline').textContent='FAREWELL, 2026';
+    $('#mode-picker').hidden=false;$('#back').hidden=true;
+    $('#timer').hidden=!selection;
+    $('#real-timer').hidden=selection!=='real';$('#demo-timer').hidden=selection!=='demo';
+    $('#start').disabled=!selection;
+    const complete=selection==='real'&&clock.real(Date.now())===0;
+    $('#start-label').textContent=complete?'View celebration':'Start countdown';
+    $('#status-title').textContent=complete?'Countdown complete':selection?'Ready to start':'Choose a mode';
+    $('#status-detail').textContent=selection==='real'?'December 31 · 11:59:59 PM Manila':selection==='demo'?'10-second celebration':'New Year’s Eve · 2026 → 2027';
+    for(const card of cards)card.setAttribute('aria-pressed',String(card.dataset.mode===selection));
+    updateClock();
+    if(soundOn)syncMusic();
+  }
+  for(const card of cards)card.addEventListener('click',()=>{
+    if(mode!=='ready')return;
+    selection=card.dataset.mode;refreshReady();
+  });
+  function startCountdown(){
+    if(!selection)return;
+    mode='counting';deadline=performance.now()+clock.DEMO_MS;
+    progress=0;fireworks=[];shownSecond=null;
+    $('.experience').classList.remove('celebrating');
+    $('#headline').textContent='FAREWELL, 2026';
+    $('#mode-picker').hidden=true;$('#back').hidden=false;
+    $('#status-title').textContent='Countdown in progress';
+    $('#status-detail').textContent=selection==='real'?'Manila time · 2026 → 2027':'The lights are building';
+    $('#start').disabled=true;$('#start-label').textContent='Counting down';
+    updateClock();
     if(soundOn)syncMusic();
     else if(soundPreference===null){soundPreference=true;enableSound();}
+  }
+  $('#back').addEventListener('click',refreshReady);
+  $('#start').addEventListener('click',()=>{
+    if(mode==='celebrate'&&selection==='real'){refreshReady();return;}
+    if(mode==='ready'||(mode==='celebrate'&&selection==='demo'))startCountdown();
   });
+  document.addEventListener('visibilitychange',updateClock);
+  refreshReady();
   requestAnimationFrame(frame);
 })();

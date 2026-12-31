@@ -14,3 +14,25 @@
 .countdown strong{font-size:25px;min-width:2ch;text-align:center;font-variant-numeric:lining-nums tabular-nums}
 @media(max-width:600px){.eyebrow{font-size:9px;letter-spacing:.13em;margin-bottom:9px;gap:6px}.eyebrow span{width:14px}.hero h1{font-size:clamp(32px,9vw,52px)}.countdown,.experience.celebrating .countdown{margin-top:12px;min-height:40px;gap:11px;padding:6px 13px}.countdown strong{font-size:23px}}
 @media(max-height:500px){.eyebrow{margin-bottom:5px}.countdown,.experience.celebrating .countdown{margin-top:6px;min-height:34px;padding:4px 12px}}
+
+[hidden]{display:none!important}
+.timer{margin:16px auto 0}
+.timer .countdown{margin:0}
+.digital-timer{display:inline-grid;grid-template-columns:repeat(4,minmax(54px,1fr));gap:5px;padding:6px;border:1px solid #e7bd795c;border-radius:17px;background:#101c34b8;box-shadow:0 0 24px #edb66713}
+.digital-timer>div{display:grid;justify-items:center;gap:5px;padding:7px 9px;border-radius:10px;background:#ffffff09}
+.digital-timer strong{font-family:Georgia,serif;font-size:clamp(22px,3vw,35px);line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#ffe3a2}
+.digital-timer span{font-size:9px;line-height:1;letter-spacing:.12em;font-weight:700;color:#edc987}
+.mode-picker{pointer-events:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(480px,100%);margin:16px auto 0;text-shadow:none}
+.mode-card{display:grid;gap:5px;justify-items:center;padding:12px 8px;border:1px solid #e2c99552;border-radius:13px;background:#14213bbf;color:#f9e3b7;transition:background .18s,border-color .18s,box-shadow .18s}
+.mode-card strong{font-size:11px;letter-spacing:.1em;line-height:1.3}
+.mode-card span{font-size:11px;color:#c8c3bd;line-height:1.3}
+.mode-card:hover,.mode-card[aria-pressed=true]{border-color:#f4c779;background:#28324ad9;box-shadow:0 0 16px #e4ad4925}
+.mode-card[aria-pressed=true] strong{color:#ffdf9e}
+.actions{display:flex;align-items:center;gap:8px}
+.back-button{border:1px solid #e2c99552;border-radius:10px;padding:10px;background:transparent;color:#ffe4b5;font-size:12px}
+.start-button:disabled{filter:none}
+.experience.celebrating .timer{animation:midnight-fade 1.1s forwards}
+.experience.celebrating .timer .countdown{animation:none}
+@media(max-width:600px){.timer,.mode-picker{margin-top:10px}.mode-card{padding:9px 5px}.mode-card strong{font-size:9px}.mode-card span{font-size:10px}.digital-timer{grid-template-columns:repeat(4,minmax(43px,1fr))}.digital-timer>div{padding:6px}.digital-timer span{font-size:8px}.back-button{padding:8px;font-size:10px}.control-panel{gap:5px}.actions{gap:4px}.status{gap:5px}.status small{white-space:normal}}
+@media(max-height:500px){.timer,.mode-picker{margin-top:5px}.mode-card{padding:5px}.digital-timer>div{padding:4px}.hero h1{font-size:clamp(25px,4vw,48px)}}
+@media(prefers-reduced-motion:reduce){.mode-card{transition:none}}
